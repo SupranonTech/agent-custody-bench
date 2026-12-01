@@ -1,0 +1,29 @@
+{
+  "artifacts_sha256": {
+    "drand_anchor.json": "8c93bff85c6d2936c5440068bb5cc7026beaf02a79b97e62bf6eeea2e665eeab",
+    "report.json": "b703bad97532e42bf99193544c9ebd3742077d9ea42693a7b12b2f862f74796d",
+    "teleport_audit_tdb02i.jsonl": "1e0c597b90c8a589b1b0a71192d3f6e21376b849ef968131866125aef62b34e0",
+    "teleport_pins.json": "a5345ac64d990c1277e58ff1713ff2d7ebae451cfd34dab81d3bb8240375e8fc"
+  },
+  "ci_context": {
+    "github_repository": "local",
+    "github_run_id": "local",
+    "github_sha": "local",
+    "github_workflow": "local"
+  },
+  "created_utc": "2026-12-01T22:11:00.684505+00:00",
+  "drand_derived_randomness_hex": "bf4a24ff1e6f08de5f57cf9a697cc5e3779f39bf94734378de3365e871126572",
+  "drand_round": 34453227,
+  "drand_round_utc_epoch": 1796163045,
+  "probe_summary": {
+    "P01": false,
+    "P02": false,
+    "P03": false,
+    "P04": true,
+    "P05": false
+  },
+  "schema": "agent-custody-bench.live-witness.v1",
+  "score": "1/5",
+  "target": "teleport-ce-18.11.14",
+  "teleport_version": "Teleport v18.11.14 git:v18.11.14-0-g9af5c78f go1.26.10"
+}

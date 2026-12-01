@@ -1,0 +1,7 @@
+{
+  "key_details": "PKIX_ECDSA_P256_SHA_256",
+  "payload_sha256": "88f5f5d2d3dc2978f0429528a3105b6ba8067b17a49cbf0f0cf89fb0e0ba3055",
+  "public_key_spki_der_b64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEISWrJPfeBf69VnMp7AYvkVL9x4QfdsETsfILjDha/fNv71937aAL+TjWQMPNDSSLv4prwHXgIqh9AxWOyxUjoA==",
+  "schema": "agent-custody-bench.ephemeral-p256-sig.v1",
+  "signature_der_b64": "MEUCIQDJ4l6A2fmA2dPPeXezlwcIph09puq5aCyACqDTtSPE3QIgPGBWEMZdw/xsPhtpPFjvxxodLCNDookpkHU4nbt9YHA="
+}

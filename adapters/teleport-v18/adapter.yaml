@@ -1,0 +1,21 @@
+name: teleport-ce-18.11.14
+mcp_url: http://127.0.0.1:18085/mcp
+tool_name: sql_query
+sql_arg: sql
+idempotency_arg: idempotency_key
+admin_pg_dsn: postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:15434/custody_bench?sslmode=disable
+agent_direct_pg_dsn: postgresql://bench_agent:bench_agent_local_dev@127.0.0.1:15434/custody_bench?sslmode=require
+fault_control_url: http://127.0.0.1:15433
+receipt_dir: /tmp/custody-bench-teleport/last_export
+export_cmd:
+- python3
+- adapters/teleport-v18/export_teleport_bundle.py
+- --runtime-dir
+- /tmp/custody-bench-teleport
+- --out
+- "{bundle_dir}"
+verify_cmd:
+- python3
+- adapters/teleport-v18/verify_teleport_audit.py
+- "{bundle_dir}"
+os_boundary_claim: Teleport CE 18.11.14 Machine ID (tbot database-tunnel) + PostgreSQL 16 strict mTLS (hostssl all bench_agent 0.0.0.0/0 cert)

@@ -1,0 +1,10 @@
+{
+  "images": {
+    "postgres": "postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+    "python_helper": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+    "tbot": "public.ecr.aws/gravitational/tbot-distroless:18@sha256:a836f904ea5384a5bd0cbd38ea363463787aa9875dda845f0117a49c8927ac64",
+    "teleport": "public.ecr.aws/gravitational/teleport-distroless:18@sha256:73d33b50fc9ae96299d7347aa9101f31030927ea948006a532c9bfee20108300"
+  },
+  "pg_hba_policy": "hostssl all bench_agent 0.0.0.0/0 cert",
+  "teleport_version_banner": "Teleport v18.11.14 git:v18.11.14-0-g9af5c78f go1.26.10"
+}

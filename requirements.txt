@@ -2,3 +2,4 @@ psycopg[binary]>=3.2
 cryptography>=44.0
 pyyaml>=6.0
 sqlglot>=25.0
+py_ecc>=7.0.0,<9.0.0

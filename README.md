@@ -30,6 +30,7 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 | Target | Category | P01 Lost-ACK | P02 SQL AST | P03 Swarm Race | P04 Wire Bypass | P05 Offline Audit | Score |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`baseline-stateless-proxy`** | Reference control (naive proxy) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | FAIL (`999999`) | FAIL (no state binding) | **0/5** |
+| **`teleport-ce-18.11.14`** | External Identity-Aware DB Proxy (Machine ID `tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert` required) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** |
 | **`opa-sqlglot-gateway`** | Reference control (OPA + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; state drift missed) | **2/5** |
 | **`cmcp-runtime-0.7.1`** | External Confidential MCP Gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; state drift missed) | **2/5** |
 | **`supranon-v2.4`** | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** |
@@ -44,6 +45,18 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 ```bash
 pip install -r requirements.txt -r adapters/cmcp/requirements.txt
 PYTHONPATH=. python -m witness.verify_witness results/cmcp/witness-bundle --tamper-test
+```
+
+### Witnessed External Identity-Aware DB Proxy (`teleport-ce 18.11.14` — `gravitational/teleport`)
+
+- **Hardened, fair posture:** Runs real Teleport CE `18.11.14` (pinned distroless Auth + Proxy + DB Service in TLS multiplex mode) with Machine ID (`tbot` `database-tunnel`), least-privilege Teleport RBAC (`agent-db-role` scoped to `bench-pg` / `custody_bench` / `bench_agent`), and strict PostgreSQL 16 client-certificate enforcement (`hostssl all bench_agent 0.0.0.0/0 cert`). Teleport is an identity-aware access proxy rather than a stateful execution-custody layer: passing `P04` (wire-level mTLS enforcement) and emitting `54` structured `TDB02I` (`db.session.query`) audit events while failing `P01`-`P03` and `P05` empirically demonstrates the boundary between transport identity and commit-time custody.
+- **Cryptographic witness (drand Quicknet + Sigstore Rekor v2):** The committed scorecard (`results/teleport-v18/report.json`) and full witness bundle (`results/teleport-v18/witness-bundle/`) bind `drand` Quicknet round **`34453227`** (BLS12-381 lower time bound), `54` Teleport `TDB02I` audit events (`SHA-256: 1e0c597b90c8a589b1b0a71192d3f6e21376b849ef968131866125aef62b34e0`), canonical witness manifest (`SHA-256: 88f5f5d2d3dc2978f0429528a3105b6ba8067b17a49cbf0f0cf89fb0e0ba3055`), and **Sigstore Rekor v2** inclusion proof (`logIndex 227388680` on `log2025-1.rekor.sigstore.dev`, RFC 6962 + C2SP checkpoint upper time bound).
+- **Independent GitHub Actions execution:** Reproducible live against PostgreSQL 16 mTLS in workflow [`.github/workflows/teleport-live-proof.yml`](.github/workflows/teleport-live-proof.yml), publishing a fresh CI-anchored `teleport-live-witness-bundle` artifact.
+- **Verify offline (including 4/4 tamper rejections):**
+
+```bash
+pip install -r requirements.txt
+PYTHONPATH=. python -m witness.verify_teleport_witness results/teleport-v18/witness-bundle --tamper-test
 ```
 
 ## Extended Witnessed Head-to-Head (`agentgateway 1.7.0` vs. `Supranon v2.4.0`)
