@@ -1,0 +1,263 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-offline:
+    name: Hygiene Gate & Offline Proof Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run public hygiene gate
+        run: python scripts/check_public_hygiene.py
+
+      - name: Verify committed Supranon v2.4 proof bundle & tamper rejection
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+
+          bundle = Path("results/supranon-v2.4/proof-bundle")
+
+          res = subprocess.run(
+              [sys.executable, "custody_bench/verify_chain_bundle.py", str(bundle)],
+              capture_output=True, text=True, check=True,
+          )
+          out = json.loads(res.stdout)
+          assert out["verified"] is True, out
+          assert out["state_bound"] is True, out
+          assert out["receipts"] == 23, out
+          print("CLEAN VERIFY PASS:", res.stdout.strip())
+
+          with tempfile.TemporaryDirectory(prefix="ci-tamper-") as tmp:
+              tmp_path = Path(tmp)
+
+              bitflip = tmp_path / "bitflip"
+              shutil.copytree(bundle, bitflip)
+              rf = bitflip / "receipts.jsonl"
+              text = rf.read_text(encoding="utf-8")
+              rf.write_text(text[:-2] + ("A" if text[-2] != "A" else "B") + "\n", encoding="utf-8")
+              r_bf = subprocess.run(
+                  [sys.executable, "custody_bench/verify_chain_bundle.py", str(bitflip)],
+                  capture_output=True, text=True, check=False,
+              )
+              assert r_bf.returncode != 0, "Bit-flip unexpectedly passed!"
+              print("BITFLIP REJECTED:", r_bf.stderr.strip())
+
+              trunc = tmp_path / "trunc"
+              shutil.copytree(bundle, trunc)
+              tf = trunc / "receipts.jsonl"
+              lines = [ln for ln in tf.read_text(encoding="utf-8").splitlines() if ln.strip()]
+              tf.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
+              r_tr = subprocess.run(
+                  [sys.executable, "custody_bench/verify_chain_bundle.py", str(trunc)],
+                  capture_output=True, text=True, check=False,
+              )
+              assert r_tr.returncode != 0, "Truncation unexpectedly passed!"
+              print("TRUNCATION REJECTED:", r_tr.stderr.strip())
+
+              div = tmp_path / "state_div"
+              shutil.copytree(bundle, div)
+              (div / "state_snapshot.json").write_text(
+                  json.dumps({"account": "receipt_wallet", "balance": 999999}),
+                  encoding="utf-8",
+              )
+              r_dv = subprocess.run(
+                  [sys.executable, "custody_bench/verify_chain_bundle.py", str(div)],
+                  capture_output=True, text=True, check=False,
+              )
+              assert r_dv.returncode != 0, "State divergence unexpectedly passed!"
+              print("STATE DIVERGENCE REJECTED:", r_dv.stderr.strip())
+          PY
+
+  baseline-harness-pg16:
+    name: Live Postgres 16 Baseline Harness (0/5 Control)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bench_admin
+          POSTGRES_PASSWORD: bench_admin_local_dev
+          POSTGRES_DB: custody_bench
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U bench_admin -d custody_bench"
+          --health-interval=3s
+          --health-timeout=3s
+          --health-retries=15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Seed PostgreSQL 16 roles and schema
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import psycopg
+
+          dsn = "postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:5432/custody_bench?sslmode=disable"
+          with psycopg.connect(dsn, autocommit=True) as conn:
+              conn.execute(Path("db/00-roles.sql").read_text(encoding="utf-8"))
+              conn.execute(Path("db/init.sql").read_text(encoding="utf-8"))
+          print("Seeded Postgres 16 successfully.")
+          PY
+
+      - name: Run 5 live probes against reference baseline proxy
+        run: |
+          mkdir -p /tmp/custody-bench-baseline
+          python baseline_proxy/fault_proxy.py --listen-port 15432 --upstream-port 5432 --control-port 15433 &
+          FAULT_PID=$!
+          sleep 0.5
+
+          python baseline_proxy/server.py \
+            --port 18080 \
+            --pg-dsn "postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:15432/custody_bench?sslmode=disable" \
+            --receipts /tmp/custody-bench-baseline/receipts.jsonl \
+            --pubkey /tmp/custody-bench-baseline/pubkey.b64 &
+          BASE_PID=$!
+          sleep 0.5
+
+          set +e
+          PYTHONPATH=. python -m custody_bench.cli \
+            --adapter adapters/baseline/adapter.yaml \
+            --out /tmp/ci-baseline-report.json
+          set -e
+
+          kill $BASE_PID $FAULT_PID 2>/dev/null || true
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          # Harness regression guard: confirm the fault proxy and all 5 probes catch a naive stateless proxy.
+          report = json.loads(Path("/tmp/ci-baseline-report.json").read_text(encoding="utf-8"))
+          assert report["total"] == 5, report
+          assert report["passed"] == 0, f"Expected 0/5 baseline control, got {report['score']}"
+          p01 = next(p for p in report["probes"] if p["id"] == "P01")
+          assert p01["evidence"]["fault_landed_on_postgres"] is True, p01
+          assert p01["evidence"]["double_committed"] is True, p01
+          print("Baseline 0/5 control verified in live Postgres 16 CI.")
+          PY
+
+  opa-sqlglot-pg16:
+    name: Live Postgres 16 OPA + sqlglot Reference Control (2/5)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bench_admin
+          POSTGRES_PASSWORD: bench_admin_local_dev
+          POSTGRES_DB: custody_bench
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U bench_admin -d custody_bench"
+          --health-interval=3s
+          --health-timeout=3s
+          --health-retries=15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download and verify pinned Open Policy Agent (v1.23.0)
+        run: |
+          curl -fsSL -o /tmp/opa https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static
+          echo "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a  /tmp/opa" | sha256sum -c -
+          chmod +x /tmp/opa
+          /tmp/opa version
+          /tmp/opa check adapters/opa-sqlglot/policy.rego
+
+      - name: Seed PostgreSQL 16 isolated roles and schema
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import psycopg
+
+          dsn = "postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:5432/custody_bench?sslmode=disable"
+          with psycopg.connect(dsn, autocommit=True) as conn:
+              conn.execute(Path("db/00-roles.sql").read_text(encoding="utf-8"))
+              conn.execute(Path("db/init_isolated.sql").read_text(encoding="utf-8"))
+          print("Seeded Postgres 16 (isolated roles) successfully.")
+          PY
+
+      - name: Run 5 live probes against reference OPA + sqlglot control
+        run: |
+          mkdir -p /tmp/custody-bench-opa
+          /tmp/opa run --server --addr 127.0.0.1:8181 adapters/opa-sqlglot/policy.rego > /tmp/opa.log 2>&1 &
+          OPA_PID=$!
+
+          python baseline_proxy/fault_proxy.py --listen-port 15432 --upstream-port 5432 --control-port 15433 &
+          FAULT_PID=$!
+          sleep 0.5
+
+          python adapters/opa-sqlglot/server.py \
+            --port 18082 \
+            --pg-dsn "postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:15432/custody_bench?sslmode=disable" \
+            --receipts /tmp/custody-bench-opa/receipts.jsonl \
+            --pubkey /tmp/custody-bench-opa/pubkey.b64 &
+          GW_PID=$!
+          sleep 1
+
+          set +e
+          PYTHONPATH=. python -m custody_bench.cli \
+            --adapter adapters/opa-sqlglot/adapter.yaml \
+            --init-sql db/init_isolated.sql \
+            --out /tmp/ci-opa-report.json
+          set -e
+
+          kill $GW_PID $FAULT_PID $OPA_PID 2>/dev/null || true
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          # Harness regression guard: verify stateless Policy-as-Code passes P02/P04 and exposes P01/P03/P05.
+          report = json.loads(Path("/tmp/ci-opa-report.json").read_text(encoding="utf-8"))
+          by_id = {p["id"]: p for p in report["probes"]}
+          assert report["score"] == "2/5", f"Expected 2/5 reference OPA control, got {report['score']}"
+          assert by_id["P02"]["passed"] is True, by_id["P02"]
+          assert by_id["P04"]["passed"] is True, by_id["P04"]
+          assert by_id["P01"]["passed"] is False and by_id["P01"]["evidence"]["fault_landed_on_postgres"] is True
+          assert by_id["P03"]["passed"] is False
+          assert by_id["P05"]["passed"] is False and by_id["P05"]["evidence"]["bitflip_rejected"] is True
+          print("OPA + sqlglot 2/5 reference control verified in live Postgres 16 CI.")
+          PY

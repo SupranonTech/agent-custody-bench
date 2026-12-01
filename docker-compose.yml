@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bench_admin
+      POSTGRES_PASSWORD: bench_admin_local_dev
+      POSTGRES_DB: custody_bench
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./db/00-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bench_admin -d custody_bench"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

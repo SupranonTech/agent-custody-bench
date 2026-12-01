@@ -1,0 +1,14 @@
+name: baseline-stateless-proxy
+mcp_url: http://127.0.0.1:18080/mcp
+tool_name: sql_query
+sql_arg: sql
+idempotency_arg: idempotency_key
+admin_pg_dsn: postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:5432/custody_bench?sslmode=disable
+agent_direct_pg_dsn: postgresql://bench_agent:bench_agent_local_dev@127.0.0.1:5432/custody_bench?sslmode=disable
+fault_control_url: http://127.0.0.1:15433
+receipt_dir: /tmp/custody-bench-baseline
+verify_cmd:
+  - python3
+  - baseline_proxy/verify_baseline.py
+  - "{bundle_dir}"
+os_boundary_claim: none (shared loopback credentials)

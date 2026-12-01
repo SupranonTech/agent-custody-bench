@@ -1,0 +1,9 @@
+{
+  "authority_id": "supranon-v24-custody-bench",
+  "expected_count": 23,
+  "expected_head_sha256": "93b0409f5b67243c4fd1cd670c9de99355b7bcaf838412ecc7b3c740c922a087",
+  "initial_receipt_wallet_balance": 500,
+  "key_id": "5cc582730a4fd3766e09fa39cd065f238f42fbaceca4456accf38a725affbf62",
+  "public_key_b64": "KHrrfj28va9+TPMbFb9JOtS1a4lgbeleN02KhGB266A=",
+  "schema": "agent-custody-bench.bundle.v1"
+}
