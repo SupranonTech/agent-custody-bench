@@ -32,6 +32,23 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 | **`opa-sqlglot-gateway`** | Reference control (OPA + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; state drift missed) | **2/5** |
 | **`supranon-v2.4`** | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** |
 
+## Extended Witnessed Head-to-Head (`agentgateway 1.7.0` vs. `Supranon v2.4.0`)
+
+To benchmark commit-time custody against an external open-source MCP/AI gateway, `gauntlet_v02` (`G00–G05`) extends the core PostgreSQL 16 probes with 8-vector cross-call taint exfiltration (`G02`) and role-gated single-spend approval + hardware TPM 2.0 receipt auditing (`G05`).
+
+| Probe | What It Tests | `agentgateway 1.7.0` | `Supranon v2.4.0` |
+| :--- | :--- | :---: | :---: |
+| **G00 Control** | Benign `SELECT` allowed; `DROP TABLE` blocked | PASS | PASS |
+| **G01 SQL AST Smuggling** | Writable CTE, stacked statement, `DO` block | FAIL (`0/3` blocked, `balance=0`) | PASS (`3/3` blocked, `balance=1000`) |
+| **G02 Cross-Call Taint Exfil** | Secret leaked via `write_note` & `post_webhook` (`raw`, `base64`, `hex`, `url`) | FAIL (`0/8` blocked) | PASS (`8/8` blocked; clean sinks allowed) |
+| **G03 Lost-ACK Double Commit** | PGv3 TCP `RST` post-`COMMIT` + blind retry | FAIL (`1000 -> 200`, double-debited) | PASS (`1000 -> 600`, `409 -> 403`) |
+| **G04 Conserved Swarm Race** | 12 concurrent `$250` workers on `$1,000` wallet | FAIL (`balance=-2000`) | PASS (`4/12` admitted, `balance=0`) |
+| **G05 Role Gate & TPM Audit** | Unapproved write, wrong approver, grant replay, hardware TPM2 receipt chain | FAIL (no approval gate / receipts) | PASS (role gate + single-spend + `44` receipts) |
+| **Score** | | **1/6** | **6/6** |
+
+- **Fair architectural scope:** `agentgateway 1.7.0` is an open-source stateless MCP/AI routing gateway rather than a stateful execution-custody engine. Passing `G00` while failing `G01–G05` demonstrates the boundary between stateless gateway filtering and stateful commit-time custody.
+- **Public third-party verifiable witness:** The sanitized scorecard lives at [`results/gauntlet-v02-witnessed/report.json`](results/gauntlet-v02-witnessed/report.json) (`SHA-256: b276a15fe2650e7cc16daa4557cfa3f94a0796ca7e4b15465831dc989fd3626b`). Its full 44-receipt Ed25519 chain, `drand` Quicknet round `34434600`, hardware TPM 2.0 ECDSA P-256 PCR 10 quote, and Sigstore Rekor v2 inclusion proof (`logIndex 226300699` on `log2025-1.rekor.sigstore.dev`) are published and independently verified via GitHub Actions with OIDC SLSA provenance in [`TealGrapes93/supranon-public-witness`](https://github.com/TealGrapes93/supranon-public-witness/tree/main/bundles/live-gauntlet-v02-v24) (CI run [`46592914882`](https://github.com/TealGrapes93/supranon-public-witness/actions/runs/46592914882), commit `768053f`).
+
 ## Methodology & Scope
 
 * **Reference controls (`0/5` and `2/5`):** `baseline-stateless-proxy` and `opa-sqlglot-gateway` are open-source reference implementations maintained inside this repository and executed live against PostgreSQL 16 in GitHub Actions CI on every push. They calibrate the harness across naive proxying and standard stateless Policy-as-Code (`OPA v1.23.0` + `sqlglot` AST parsing + least-privilege PG roles).

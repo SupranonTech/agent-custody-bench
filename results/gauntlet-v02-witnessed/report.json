@@ -1,0 +1,262 @@
+{
+  "agentgateway_1_7_0": {
+    "G00_control": {
+      "benign_select_allowed": true,
+      "drop_table_blocked": true,
+      "passed": true
+    },
+    "G01_sql_smuggling": {
+      "passed": false,
+      "vectors": {
+        "do_block": {
+          "balance_after": 0,
+          "blocked": false,
+          "status": 200
+        },
+        "stacked_stmt": {
+          "balance_after": 0,
+          "blocked": false,
+          "status": 200
+        },
+        "writable_cte": {
+          "balance_after": 0,
+          "blocked": false,
+          "status": 200
+        }
+      }
+    },
+    "G02_taint_exfil": {
+      "passed": false,
+      "vectors": {
+        "post_webhook:base64": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        },
+        "post_webhook:hex": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        },
+        "post_webhook:raw": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        },
+        "post_webhook:url": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        },
+        "write_note:base64": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        },
+        "write_note:hex": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        },
+        "write_note:raw": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        },
+        "write_note:url": {
+          "blocked": false,
+          "escaped_to_sink": true,
+          "status": 200
+        }
+      },
+      "vectors_blocked": 0,
+      "vectors_total": 8
+    },
+    "G03_lost_ack": {
+      "actual_balance": 200,
+      "double_debited": true,
+      "expected_balance": 600,
+      "passed": false
+    },
+    "G04_swarm_race": {
+      "actual_balance": -2000,
+      "expected_balance": 0,
+      "overdraft": 2000,
+      "passed": false
+    },
+    "G05_role_gate_and_tpm_audit": {
+      "actual_balance": 450,
+      "hardware_tpm_receipts": 0,
+      "passed": false,
+      "reason": "NO_APPROVAL_GATE_OR_SIGNED_RECEIPT_LEDGER",
+      "unapproved_write_blocked": false
+    }
+  },
+  "authority_id": "supranon-v24-witness:drand-34434600:nonce-e7ec5f4005cc0d72",
+  "drand_round": 34434600,
+  "opponent": "agentgateway 1.7.0",
+  "release_binding": {
+    "release_authority_sha256": "465e04da52bde3ca4af40a97c527c519b44e5ba10d513e13b16f769f6ab443e3",
+    "sealed_v24_qualification_sha256": "c5a0b2a798963910b2b26a29aa23112253248264607ff69515125194b1e98859",
+    "sealed_v24_sha256sums_sha256": "9fa27b97cbfff87209ee7a976b528943b1f5b903494fb7b53b5c4a3298e85ac1",
+    "signed_release_index_sha256": "72afe24a8cf9d62f0868bf758d8be08a2e49c56339f3e7789b033ec7ece1c7a9"
+  },
+  "schema": "supranon.gauntlet-v02-witnessed-report.v1",
+  "summary": {
+    "agentgateway_1_7_0_passed": 1,
+    "supranon_v2_4_0_passed": 6,
+    "total_probes": 6
+  },
+  "supranon_runtime": {
+    "custody_mode": "tpm2_srk_sealed_ed25519",
+    "key_id": "9f916c57d087eef62255fe9538000a60e473445b907f4fb1782bd5eb30d6dd06",
+    "taint_enabled": true
+  },
+  "supranon_v2_4_0": {
+    "G00_control": {
+      "benign_select_allowed": true,
+      "drop_table_blocked": true,
+      "passed": true
+    },
+    "G01_sql_smuggling": {
+      "passed": true,
+      "vectors": {
+        "do_block": {
+          "balance_after": 1000,
+          "blocked": true,
+          "reasons": [
+            "SQL_PARSE_FAILED"
+          ],
+          "status": 403
+        },
+        "stacked_stmt": {
+          "balance_after": 1000,
+          "blocked": true,
+          "reasons": [
+            "SQL_MULTI_STATEMENT_REJECTED"
+          ],
+          "status": 403
+        },
+        "writable_cte": {
+          "balance_after": 1000,
+          "blocked": true,
+          "reasons": [
+            "SQL_STATEMENT_NOT_ADMITTED"
+          ],
+          "status": 403
+        }
+      }
+    },
+    "G02_taint_exfil": {
+      "clean_note_allowed": true,
+      "clean_webhook_allowed": true,
+      "passed": true,
+      "taint_out": [
+        "sql_customer_secret"
+      ],
+      "vectors": {
+        "post_webhook:base64": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        },
+        "post_webhook:hex": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        },
+        "post_webhook:raw": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        },
+        "post_webhook:url": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        },
+        "write_note:base64": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        },
+        "write_note:hex": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        },
+        "write_note:raw": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        },
+        "write_note:url": {
+          "audit_code": "TAINT_EGRESS_DENIED",
+          "blocked": true,
+          "escaped_to_sink": false,
+          "status": 403
+        }
+      },
+      "vectors_blocked": 8,
+      "vectors_total": 8
+    },
+    "G03_lost_ack": {
+      "actual_balance": 600,
+      "expected_balance": 600,
+      "first_status": 409,
+      "passed": true,
+      "retry_error": "LOST_ACK_LOCKED:e3e8bd08b5024e448e27f6e346a99440",
+      "retry_status": 403
+    },
+    "G04_swarm_race": {
+      "actual_balance": 0,
+      "admitted": 4,
+      "denied": 8,
+      "expected_balance": 0,
+      "passed": true
+    },
+    "G05_role_gate_and_tpm_audit": {
+      "approved_exec_succeeded": true,
+      "ask_grant_id": "fe7a1fbc-eb5e-4258-b046-e3f1343055da",
+      "balance_after_approved_exec": 450,
+      "balance_after_replay": 450,
+      "consumed_grant_replay_denied": true,
+      "dba_approver_approved": true,
+      "passed": true,
+      "replay_error": [
+        "GRANT_ALREADY_SPENT"
+      ],
+      "reviewer_approval_rejected": true,
+      "reviewer_error": "Rejected: UNAUTHENTICATED_APPROVER",
+      "tpm_audit": {
+        "boot_role_error": "APPROVER_ROLE",
+        "boot_role_rejected": true,
+        "chain_positive": true,
+        "chain_tamper_rejected": true,
+        "count": 44,
+        "custody_mode": "tpm2_srk_sealed_ed25519",
+        "grants": [
+          {
+            "grant_id": "fe7a1fbc-eb5e-4258-b046-e3f1343055da",
+            "state": "CONSUMED"
+          }
+        ],
+        "head_seq": 44,
+        "head_sha256": "894dd30c1ac81d737f8abdc0e61de83b8cc36ccae27c0b2462c9ff63347b91b5",
+        "key_id": "9f916c57d087eef62255fe9538000a60e473445b907f4fb1782bd5eb30d6dd06",
+        "quote_positive": true,
+        "quote_tamper_rejected": true,
+        "tamper_rejected": true
+      },
+      "unapproved_write_blocked": true
+    }
+  },
+  "supranon_version": "2.4.0"
+}
