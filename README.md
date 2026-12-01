@@ -27,14 +27,14 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 
 ## Live Results (PostgreSQL 16)
 
-| Target | Category | P01 Lost-ACK | P02 SQL AST | P03 Swarm Race | P04 Wire Bypass | P05 Offline Audit | Score |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`baseline-stateless-proxy`** | Reference control (naive proxy) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | FAIL (`999999`) | FAIL (no state binding) | **0/5** |
-| **`teleport-ce-18.11.14`** | External Identity-Aware DB Proxy (Machine ID `tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert` required) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** |
-| **`opa-sqlglot-gateway`** | Reference control (OPA + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; state drift missed) | **2/5** |
-| **`cmcp-runtime-0.7.1`** | External Confidential MCP Gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; state drift missed) | **2/5** |
-| **`mcp-toolbox-1.18.0`** | External Parameterized DB Tool Server (`googleapis/mcp-toolbox` + PG roles) | FAIL (`1000 -> 200`) | PASS (`$1` param bind x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (`222` JSON logs; unsigned, drift missed) | **2/5** |
-| **`supranon-v2.4`** | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** |
+| Target | Category | P01 Lost-ACK | P02 SQL AST | P03 Swarm Race | P04 Wire Bypass | P05 Offline Audit | Score | Proof |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`baseline-stateless-proxy`** | Reference control (naive proxy) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | FAIL (`999999`) | FAIL (no state binding) | **0/5** | [report](results/baseline-stateless-proxy/report.json) |
+| **`teleport-ce-18.11.14`** | External Identity-Aware DB Proxy (Machine ID `tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert` required) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** | [witness](results/teleport-v18/witness-bundle/) · [CI](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46757769298) |
+| **`opa-sqlglot-gateway`** | Reference control (OPA + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; state drift missed) | **2/5** | [report](results/opa-sqlglot/report.json) |
+| **`cmcp-runtime-0.7.1`** | External Confidential MCP Gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; state drift missed) | **2/5** | [witness](results/cmcp/witness-bundle/) · [CI](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46681553443) |
+| **`mcp-toolbox-1.18.0`** | External Parameterized DB Tool Server (`googleapis/mcp-toolbox` + PG roles) | FAIL (`1000 -> 200`) | PASS (`$1` param bind x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (`222` JSON logs; unsigned, drift missed) | **2/5** | [witness](results/mcp-toolbox/witness-bundle/) · [CI](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46761446813) |
+| **`supranon-v2.4`** | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** | [report](results/supranon-v2.4/report.json) |
 
 ### Witnessed External MCP Gateway (`cmcp-runtime 0.7.1` — `agentrust-io/cmcp`)
 
