@@ -1,0 +1,55 @@
+name: Google MCP Toolbox Live Witness Proof (PG16 + drand + Rekor v2)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "adapters/mcp-toolbox/**"
+      - "baseline_proxy/fault_proxy.py"
+      - "witness/run_witnessed_toolbox.py"
+      - "witness/verify_toolbox_witness.py"
+      - "witness/ci_summary_toolbox.py"
+      - "custody_bench/**"
+      - ".github/workflows/toolbox-live-proof.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  toolbox-live-witness-pg16:
+    name: Live Google MCP Toolbox 1.18.0 + PG16 Gauntlet + drand + Rekor v2
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install benchmark + witness dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run public hygiene gate
+        run: python scripts/check_public_hygiene.py
+
+      - name: Run live Google MCP Toolbox gauntlet & anchor to drand Quicknet + Sigstore Rekor v2
+        run: |
+          PYTHONPATH=. python -m witness.run_witnessed_toolbox \
+            --out-dir /tmp/toolbox-live-witness \
+            --runtime-dir /tmp/custody-bench-toolbox
+
+      - name: Verify live witness bundle offline & run 4 tamper checks
+        run: PYTHONPATH=. python -m witness.verify_toolbox_witness /tmp/toolbox-live-witness --tamper-test
+
+      - name: Assert structural baseline & publish step summary
+        run: PYTHONPATH=. python -m witness.ci_summary_toolbox /tmp/toolbox-live-witness
+
+      - name: Upload verifiable live witness bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolbox-live-witness-bundle
+          path: /tmp/toolbox-live-witness
+          retention-days: 90

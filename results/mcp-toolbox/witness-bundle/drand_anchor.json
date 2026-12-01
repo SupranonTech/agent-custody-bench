@@ -1,0 +1,13 @@
+{
+  "beacon": "quicknet",
+  "derived_randomness_hex": "f887159e305ff42adb85acea48987f9d78310ce69612d317a5ed41afad3e8933",
+  "drand_chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+  "drand_public_key_hex": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+  "drand_round": 34453616,
+  "drand_signature_hex": "b68c342efe457247b375ec3ba3d544336553993588427cab57ec6ed4be344b42fb9ffc43c95188c4974679097e174298",
+  "genesis_time": 1692803367,
+  "period": 3,
+  "relay": "https://api.drand.sh",
+  "round_utc_epoch": 1796164212,
+  "schema": "supranon.drand-anchor.v1"
+}

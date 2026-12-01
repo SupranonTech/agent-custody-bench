@@ -33,6 +33,7 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 | **`teleport-ce-18.11.14`** | External Identity-Aware DB Proxy (Machine ID `tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert` required) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** |
 | **`opa-sqlglot-gateway`** | Reference control (OPA + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; state drift missed) | **2/5** |
 | **`cmcp-runtime-0.7.1`** | External Confidential MCP Gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; state drift missed) | **2/5** |
+| **`mcp-toolbox-1.18.0`** | External Parameterized DB Tool Server (`googleapis/mcp-toolbox` + PG roles) | FAIL (`1000 -> 200`) | PASS (`$1` param bind x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (`222` JSON logs; unsigned, drift missed) | **2/5** |
 | **`supranon-v2.4`** | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** |
 
 ### Witnessed External MCP Gateway (`cmcp-runtime 0.7.1` — `agentrust-io/cmcp`)
@@ -57,6 +58,18 @@ PYTHONPATH=. python -m witness.verify_witness results/cmcp/witness-bundle --tamp
 ```bash
 pip install -r requirements.txt
 PYTHONPATH=. python -m witness.verify_teleport_witness results/teleport-v18/witness-bundle --tamper-test
+```
+
+### Witnessed External Parameterized DB Tool Server (`mcp-toolbox 1.18.0` — `googleapis/mcp-toolbox`)
+
+- **Hardened, fair posture:** Runs real Google MCP Toolbox for Databases `1.18.0` (pinned container digest `sha256:8bb78417...`) configured with its production-recommended curated parameterized `postgres-sql` tools (`tools.yaml`: `get_balance` and `debit_account`, zero raw-SQL execution tool) and least-privilege PostgreSQL 16 role isolation (`db/init_isolated.sql`). Passing `P02` (SQL AST vectors neutralized via `$1` bind parameters) and `P04` (`InsufficientPrivilege` on direct agent wire) while failing `P01` (lost-ACK double commit on `pgx` autocommit), `P03` (12-worker conserved-ledger overdraft), and `P05` (unsigned structured JSON logs without DB state-root binding) empirically demonstrates that curated parameterized tools alone do not provide commit-time custody.
+- **Cryptographic witness (drand Quicknet + Sigstore Rekor v2):** The committed scorecard (`results/mcp-toolbox/report.json`) and full witness bundle (`results/mcp-toolbox/witness-bundle/`) bind `drand` Quicknet round **`34453616`** (BLS12-381 lower time bound), `222` Toolbox structured JSON log entries (`SHA-256: 7ae454baa434d2165d18bad3206bfd1d7e4186696d68bc39e32a6b00b2b03277`), canonical witness manifest (`SHA-256: 942c5259cf7de5600312d1de2a4fccd650b60454f13702ab00b217dd8d740c8d`), and **Sigstore Rekor v2** inclusion proof (`logIndex 227410186` on `log2025-1.rekor.sigstore.dev`, RFC 6962 + C2SP checkpoint upper time bound).
+- **Independent GitHub Actions execution:** Reproducible live against PostgreSQL 16 in workflow [`.github/workflows/toolbox-live-proof.yml`](.github/workflows/toolbox-live-proof.yml), publishing a fresh CI-anchored `toolbox-live-witness-bundle` artifact.
+- **Verify offline (including 4/4 tamper rejections):**
+
+```bash
+pip install -r requirements.txt
+PYTHONPATH=. python -m witness.verify_toolbox_witness results/mcp-toolbox/witness-bundle --tamper-test
 ```
 
 ## Extended Witnessed Head-to-Head (`agentgateway 1.7.0` vs. `Supranon v2.4.0`)

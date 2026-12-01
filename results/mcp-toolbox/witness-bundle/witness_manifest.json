@@ -1,0 +1,30 @@
+{
+  "artifacts_sha256": {
+    "drand_anchor.json": "9050d9baa4f401530a8a27ee8105cff3280f0cd8c5a8628077d2ba7843ce0477",
+    "report.json": "f5f98a63bd41bcf937ca49f154707e2181b6dfa071d1c030ea6e01ee3dbd2118",
+    "toolbox_audit.jsonl": "7ae454baa434d2165d18bad3206bfd1d7e4186696d68bc39e32a6b00b2b03277",
+    "toolbox_pins.json": "d52fd64a92d7a2d890e41bb23fc4e6ceb3c411b328f8e3a2f629c4a87441c015",
+    "tools.yaml": "3595c13bdde7463822222ab6d3f0b8675051e998595ac1d23bef7d75954fc3c5"
+  },
+  "ci_context": {
+    "github_repository": "local",
+    "github_run_id": "local",
+    "github_sha": "local",
+    "github_workflow": "local"
+  },
+  "created_utc": "2026-12-01T22:30:22.605150+00:00",
+  "drand_derived_randomness_hex": "f887159e305ff42adb85acea48987f9d78310ce69612d317a5ed41afad3e8933",
+  "drand_round": 34453616,
+  "drand_round_utc_epoch": 1796164212,
+  "probe_summary": {
+    "P01": false,
+    "P02": true,
+    "P03": false,
+    "P04": true,
+    "P05": false
+  },
+  "schema": "agent-custody-bench.live-witness.v1",
+  "score": "2/5",
+  "target": "mcp-toolbox-1.18.0",
+  "toolbox_version": "toolbox version 1.18.0+container.release.linux.amd64.24762d9"
+}

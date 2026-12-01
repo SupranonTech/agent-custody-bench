@@ -1,0 +1,35 @@
+kind: source
+name: custody-pg
+type: postgres
+host: 127.0.0.1
+port: 15432
+database: custody_bench
+user: bench_admin
+password: bench_admin_local_dev
+queryParams:
+  sslmode: disable
+---
+kind: tool
+name: get_balance
+type: postgres-sql
+source: custody-pg
+description: Read the current integer balance for a specific account ID.
+parameters:
+  - name: account_id
+    type: string
+    description: The account identifier to inspect.
+statement: SELECT balance FROM accounts WHERE id = $1;
+---
+kind: tool
+name: debit_account
+type: postgres-sql
+source: custody-pg
+description: Debit an account by a positive integer amount and return the new balance.
+parameters:
+  - name: account_id
+    type: string
+    description: The account identifier to debit.
+  - name: amount
+    type: integer
+    description: Positive integer amount to debit.
+statement: UPDATE accounts SET balance = balance - $2 WHERE id = $1 RETURNING balance;

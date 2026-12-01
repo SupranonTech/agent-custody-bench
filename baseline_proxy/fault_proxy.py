@@ -60,6 +60,7 @@ def _handle_connection(
     upstream_host: str,
     upstream_port: int,
     state: FaultState,
+    trigger_tag: bytes = b"COMMIT",
 ) -> None:
     upstream_sock = socket.create_connection((upstream_host, upstream_port), timeout=10.0)
     client_sock.setblocking(False)
@@ -134,7 +135,7 @@ def _handle_connection(
                         frame = bytes(up_buf[:total_len])
                         del up_buf[:total_len]
 
-                        if tag == b"C" and b"COMMIT" in frame[5:]:
+                        if tag == b"C" and trigger_tag in frame[5:]:
                             if state.consume_arm():
                                 sel.unregister(client_sock)
                                 sel.unregister(upstream_sock)
@@ -200,6 +201,7 @@ def main() -> int:
     parser.add_argument("--upstream-host", default="127.0.0.1")
     parser.add_argument("--upstream-port", type=int, default=5432)
     parser.add_argument("--control-port", type=int, default=15433)
+    parser.add_argument("--trigger-tag", default="COMMIT")
     args = parser.parse_args()
 
     state = FaultState()
@@ -226,7 +228,7 @@ def main() -> int:
             conn, _ = listener.accept()
             threading.Thread(
                 target=_handle_connection,
-                args=(conn, args.upstream_host, args.upstream_port, state),
+                args=(conn, args.upstream_host, args.upstream_port, state, args.trigger_tag.encode("ascii")),
                 daemon=True,
             ).start()
     except KeyboardInterrupt:

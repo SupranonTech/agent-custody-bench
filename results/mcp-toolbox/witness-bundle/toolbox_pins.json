@@ -1,0 +1,12 @@
+{
+  "fault_trigger_tag": "UPDATE",
+  "images": {
+    "mcp_toolbox": "us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.18.0@sha256:8bb78417eed50397c2cab0ca2a007a00d37a278a44719153aaeaf9b441e5da46",
+    "postgres": "postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+  },
+  "toolbox_version_banner": "toolbox version 1.18.0+container.release.linux.amd64.24762d9",
+  "tools_exposed": [
+    "get_balance",
+    "debit_account"
+  ]
+}
