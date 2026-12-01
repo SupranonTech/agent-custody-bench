@@ -132,9 +132,14 @@ def main() -> int:
             "-e", "POSTGRES_DB=custody_bench",
             PG_IMG,
         ])
+        os.chmod(args.runtime_dir, 0o755)
+        os.chmod(tools_yaml_dst, 0o644)
         _wait_until(
-            "PostgreSQL 16",
-            lambda: _run(["docker", "exec", C_PG, "pg_isready", "-U", "bench_admin", "-d", "custody_bench"], check=False).returncode == 0,
+            "PostgreSQL 16 (TCP ready)",
+            lambda: _run(
+                ["docker", "exec", C_PG, "psql", "-h", "127.0.0.1", "-p", "5432", "-U", "bench_admin", "-d", "custody_bench", "-c", "SELECT 1"],
+                check=False,
+            ).returncode == 0,
         )
         _run(
             ["docker", "exec", "-i", C_PG, "psql", "-U", "bench_admin", "-d", "custody_bench"],
