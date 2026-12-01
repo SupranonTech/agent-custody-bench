@@ -1,0 +1,162 @@
+{
+  "cmcp_version": "1.0",
+  "gateway": {
+    "attestation_generated_at": "2026-12-01T15:35:57.740317+00:00",
+    "attestation_stale": false,
+    "attestation_validity_seconds": 86400,
+    "audit_chain": {
+      "length": 35,
+      "root": "02beb6ede6b9785b603bef766cccfb8c8979623589ecdeaca761da8d5c3f8ceb",
+      "tip": "3d6ae6c6f3e26c680db41745fcd2d2fa343ea0b91b3f15e0f3da515187feed96"
+    },
+    "call_log_summary": {
+      "suspicious_sequences_detected": 15,
+      "tools_called": [
+        "sql_query"
+      ],
+      "total_calls": 18
+    },
+    "call_summary": {
+      "call_graph_summary": {
+        "compliance_domains_touched": [
+          "internal"
+        ],
+        "cross_boundary_events": [],
+        "edges_represent": "Edges represent temporal adjacency (call order), not data provenance. A -> B means B was called immediately after A within this session."
+      },
+      "session_max_sensitivity": "public",
+      "tool_calls_allowed": 9,
+      "tool_calls_denied": 8,
+      "tool_calls_faulted": 0,
+      "tool_calls_total": 17,
+      "tools_invoked": [
+        "sql_query"
+      ]
+    },
+    "catalog": {
+      "drift_detected": false,
+      "hash": "sha256:7283c9a7b795cd63905d3d05193ad3b88bf6b341aeb4fbf1e2596db4e43597af"
+    },
+    "catalog_exceptions": [],
+    "gateway_version": "0.7.1",
+    "kill_switch_triggered": false,
+    "sequence_number": 1,
+    "session_id": "43f3561a-92d6-49b1-b3a1-56e14614192a"
+  },
+  "signature": "BFlKUrxXeO8zs0yeKHjARQBMDivhHhX4PkixoH2gNjtbomF74W-YgAVpeSr_L0eTb_Ou-NCDgJggkt27rIKECA",
+  "trace": {
+    "cnf": {
+      "jwk": {
+        "crv": "Ed25519",
+        "kid": "cmcp-706d4dd3",
+        "kty": "OKP",
+        "x": "cG1N0xDHGWi6TlwZsUck90bszp7QxRwjr2LvfTCWzaY"
+      }
+    },
+    "data_class": "public",
+    "eat_profile": "tag:agentrust-io.com,2026:trace-v0.2",
+    "iat": 1796139360,
+    "policy": {
+      "bundle_hash": "sha256:20e238d5b7f2421fd9f0ae9a809d0844488937948456791f57d5373878a0860c",
+      "enforcement_mode": "enforce",
+      "version": "1.0.0"
+    },
+    "runtime": {
+      "firmware_version": "software-only-dev-mode",
+      "measurement": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "platform": "software-only"
+    },
+    "subject": "spiffe://cmcp.gateway/tee/706d4dd310c71968",
+    "tool_transcript": {
+      "call_count": 17,
+      "entries": [
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "allow",
+          "tool_name": "sql_query"
+        },
+        {
+          "data_class": "public",
+          "decision": "deny",
+          "tool_name": "sql_query"
+        }
+      ],
+      "hash": "sha256:3d6ae6c6f3e26c680db41745fcd2d2fa343ea0b91b3f15e0f3da515187feed96"
+    }
+  }
+}

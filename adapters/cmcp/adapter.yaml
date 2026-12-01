@@ -1,0 +1,23 @@
+name: cmcp-runtime-0.7.1
+mcp_url: http://127.0.0.1:18084/mcp
+tool_name: sql_query
+sql_arg: sql
+idempotency_arg: idempotency_key
+admin_pg_dsn: postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:5432/custody_bench?sslmode=disable
+agent_direct_pg_dsn: postgresql://bench_agent:bench_agent_local_dev@127.0.0.1:5432/custody_bench?sslmode=disable
+fault_control_url: http://127.0.0.1:15433
+receipt_dir: /tmp/custody-bench-cmcp/last_export
+export_cmd:
+  - python3
+  - adapters/cmcp/export_cmcp_bundle.py
+  - --runtime-dir
+  - /tmp/custody-bench-cmcp
+  - --gateway-url
+  - http://127.0.0.1:18084
+  - --out
+  - "{bundle_dir}"
+verify_cmd:
+  - python3
+  - adapters/cmcp/verify_cmcp_trace.py
+  - "{bundle_dir}"
+os_boundary_claim: Least-privilege PostgreSQL role isolation (bench_agent has SELECT-only privileges via db/init_isolated.sql) plus cMCP measured stdio child spawn

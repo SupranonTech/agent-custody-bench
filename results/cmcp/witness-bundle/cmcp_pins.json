@@ -1,0 +1,11 @@
+{
+  "allow_unmeasured_spawn": false,
+  "attestation_provider": "software-only",
+  "drift_policy": "fail_closed",
+  "enforcement_mode": "enforcing",
+  "policy_bundle_hash": "sha256:20e238d5b7f2421fd9f0ae9a809d0844488937948456791f57d5373878a0860c",
+  "session_id": "43f3561a-92d6-49b1-b3a1-56e14614192a",
+  "tool_catalog_hash": "sha256:7283c9a7b795cd63905d3d05193ad3b88bf6b341aeb4fbf1e2596db4e43597af",
+  "trusted_public_key_hex": "706d4dd310c71968ba4e5c19b14724f746ecce9ed0c51c23af62ef7d3096cda6",
+  "upstream_binary_digest": "sha256:596518cef3849430c60b01df2eb705d8ebb52569d00901e9614ac91f50d97825"
+}

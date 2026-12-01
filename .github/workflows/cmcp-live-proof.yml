@@ -1,0 +1,79 @@
+name: cMCP Live Witness Proof (PG16 + drand + Rekor v2)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "adapters/cmcp/**"
+      - "witness/**"
+      - "custody_bench/**"
+      - ".github/workflows/cmcp-live-proof.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cmcp-live-witness-pg16:
+    name: Live Postgres 16 cMCP Gauntlet + drand + Rekor v2 Proof
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bench_admin
+          POSTGRES_PASSWORD: bench_admin_local_dev
+          POSTGRES_DB: custody_bench
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U bench_admin -d custody_bench"
+          --health-interval=3s
+          --health-timeout=3s
+          --health-retries=15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install benchmark + cMCP + witness dependencies
+        run: pip install -r requirements.txt -r adapters/cmcp/requirements.txt
+
+      - name: Run public hygiene gate
+        run: python scripts/check_public_hygiene.py
+
+      - name: Seed PostgreSQL 16 isolated roles and schema
+        run: |
+          python -c '
+          from pathlib import Path
+          import psycopg
+          dsn = "postgresql://bench_admin:bench_admin_local_dev@127.0.0.1:5432/custody_bench?sslmode=disable"
+          with psycopg.connect(dsn, autocommit=True) as conn:
+              conn.execute(Path("db/00-roles.sql").read_text(encoding="utf-8"))
+              conn.execute(Path("db/init_isolated.sql").read_text(encoding="utf-8"))
+          print("Seeded Postgres 16 (isolated roles) successfully.")
+          '
+
+      - name: Run live cMCP gauntlet & anchor to drand Quicknet + Sigstore Rekor v2
+        run: |
+          PYTHONPATH=. python -m witness.run_witnessed_cmcp \
+            --out-dir /tmp/cmcp-live-witness \
+            --runtime-dir /tmp/custody-bench-cmcp \
+            --init-sql db/init_isolated.sql
+
+      - name: Verify live witness bundle offline & run 4 tamper checks
+        run: PYTHONPATH=. python -m witness.verify_witness /tmp/cmcp-live-witness --tamper-test
+
+      - name: Assert structural baseline & publish step summary
+        run: PYTHONPATH=. python -m witness.ci_summary /tmp/cmcp-live-witness
+
+      - name: Upload verifiable live witness bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cmcp-live-witness-bundle
+          path: /tmp/cmcp-live-witness
+          retention-days: 90

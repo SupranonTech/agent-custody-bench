@@ -1,0 +1,7 @@
+entity Agent;
+entity Resource;
+
+action "SqlQuery" appliesTo {
+  principal: [Agent],
+  resource: [Resource]
+};

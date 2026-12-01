@@ -1,0 +1,30 @@
+{
+  "artifacts_sha256": {
+    "cmcp_audit_bundle.json": "26acff01f1cf8bd6aa73ff4e4b80608d95a483e740281c74c6f142fc5665e3e8",
+    "cmcp_pins.json": "55a2fb717c7d07dc922a10f85437f8497a83bb73a202edc0e776191a9175ebff",
+    "cmcp_trace_claim.json": "52614aab2950788c44dd7438793137c4d78922f35291534aa2d0a3ac1876e252",
+    "drand_anchor.json": "2c5fd78c28a52079c47d20704925cbde4adef07bae90f4d4514c62dca49401c8",
+    "report.json": "3565496ed1df567dd1f5c6b90a6590d25f4eb4b9d17166887b31e77836b8fd22"
+  },
+  "ci_context": {
+    "github_repository": "local",
+    "github_run_id": "local",
+    "github_sha": "local",
+    "github_workflow": "local"
+  },
+  "cmcp_runtime_version": "0.7.1",
+  "created_utc": "2026-12-01T15:36:01.609864+00:00",
+  "drand_derived_randomness_hex": "530cabb7bc339292b959a4d921a67cd7476405d2f9bdabd1504a820db5574161",
+  "drand_round": 34445330,
+  "drand_round_utc_epoch": 1796139354,
+  "probe_summary": {
+    "P01": false,
+    "P02": true,
+    "P03": false,
+    "P04": true,
+    "P05": false
+  },
+  "schema": "agent-custody-bench.live-witness.v1",
+  "score": "2/5",
+  "target": "cmcp-runtime-0.7.1"
+}
