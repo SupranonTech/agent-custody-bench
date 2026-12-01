@@ -68,6 +68,8 @@ To benchmark commit-time custody against an external open-source MCP/AI gateway,
 * **Reference controls (`0/5` and `2/5`):** `baseline-stateless-proxy` and `opa-sqlglot-gateway` are open-source reference implementations maintained inside this repository and executed live against PostgreSQL 16 in GitHub Actions CI on every push. They calibrate the harness across naive proxying and standard stateless Policy-as-Code (`OPA v1.23.0` + `sqlglot` AST parsing + least-privilege PG roles).
 * **Cryptographic offline audit (`5/5`):** Raw scorecards for all targets (`baseline-stateless-proxy`, `opa-sqlglot`, `cmcp`, `supranon-v2.4`, and `gauntlet-v02-witnessed`) live in `results/`. Because `supranon-v2.4` is a closed-source runtime, CI does not run its binaries; instead, CI cryptographically verifies its committed 23-receipt Ed25519 hash-chained witness bundle (`results/supranon-v2.4/proof-bundle`) and tests bit-flip, truncation, and state-divergence rejection offline.
 * **Independent adapters welcome:** External gateway and policy-engine maintainers are invited to submit reproducible adapters via PR (`adapters/CONTRIBUTING.md`).
+* **Architectural scope:** `cmcp-runtime` is designed for cryptographic tool provenance, enclave attestation, and invocation-time Cedar policy enforcement rather than stateful transaction serialization or post-commit database state binding. Passing P02 and P04 while failing P01, P03, and P05 cleanly delineates the boundary between invocation-level governance and commit-time execution custody.
+
 
 ## Verify the Committed Proof Bundle Offline (2 Seconds)
 
