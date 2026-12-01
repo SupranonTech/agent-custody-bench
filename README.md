@@ -1,6 +1,7 @@
 # agent-custody-bench
 
 [![CI](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/ci.yml)
+[![cMCP Live Witness Proof](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/cmcp-live-proof.yml/badge.svg)](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/cmcp-live-proof.yml)
 
 **Commit-time chaos invariants for agentic MCP and SQL gateways.**
 
@@ -30,7 +31,20 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`baseline-stateless-proxy`** | Reference control (naive proxy) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | FAIL (`999999`) | FAIL (no state binding) | **0/5** |
 | **`opa-sqlglot-gateway`** | Reference control (OPA + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; state drift missed) | **2/5** |
+| **`cmcp-runtime-0.7.1`** | External Confidential MCP Gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; state drift missed) | **2/5** |
 | **`supranon-v2.4`** | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** |
+
+### Witnessed External MCP Gateway (`cmcp-runtime 0.7.1` — `agentrust-io/cmcp`)
+
+- **Hardened, fair posture:** Runs real [`cmcp-runtime 0.7.1`](https://github.com/agentrust-io/cmcp) in `enforcing` mode with `catalog.drift_policy: fail_closed`, measured `stdio` child spawn (`allow_unmeasured_spawn: false`, SHA-256 `binary_digest` pinned to `upstream_sql_mcp.py`), least-privilege PostgreSQL roles (`db/init_isolated.sql`), and a hardened Cedar policy pack (`adapters/cmcp/policy/custody.cedar`). Standard CI runners lack TEE silicon (`provider: software-only`), while the three failed invariants (lost-ACK double commit, concurrent swarm overdraft, and silent DB state divergence) are gateway-boundary properties independent of TEE hardware.
+- **Cryptographic witness (drand Quicknet + Sigstore Rekor v2):** The committed scorecard (`results/cmcp/report.json`) and full witness bundle (`results/cmcp/witness-bundle/`) bind `drand` Quicknet round **`34445330`** (BLS12-381 lower time bound), `cMCP` Ed25519 TRACE Claim (`SHA-256: 52614aab2950788c44dd7438793137c4d78922f35291534aa2d0a3ac1876e252`, `35` audit entries), and **Sigstore Rekor v2** inclusion proof (`logIndex 226952324` on `log2025-1.rekor.sigstore.dev`, RFC 6962 + C2SP checkpoint upper time bound).
+- **Independent GitHub Actions execution:** Re-executed live against PostgreSQL 16 in workflow [`.github/workflows/cmcp-live-proof.yml`](.github/workflows/cmcp-live-proof.yml) (CI run [`46681553443`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46681553443), commit `5e3332e`), publishing a fresh CI-anchored `cmcp-live-witness-bundle` artifact.
+- **Verify offline (including 4/4 tamper rejections):**
+
+```bash
+pip install -r requirements.txt -r adapters/cmcp/requirements.txt
+PYTHONPATH=. python -m witness.verify_witness results/cmcp/witness-bundle --tamper-test
+```
 
 ## Extended Witnessed Head-to-Head (`agentgateway 1.7.0` vs. `Supranon v2.4.0`)
 
@@ -52,7 +66,7 @@ To benchmark commit-time custody against an external open-source MCP/AI gateway,
 ## Methodology & Scope
 
 * **Reference controls (`0/5` and `2/5`):** `baseline-stateless-proxy` and `opa-sqlglot-gateway` are open-source reference implementations maintained inside this repository and executed live against PostgreSQL 16 in GitHub Actions CI on every push. They calibrate the harness across naive proxying and standard stateless Policy-as-Code (`OPA v1.23.0` + `sqlglot` AST parsing + least-privilege PG roles).
-* **Cryptographic offline audit (`5/5`):** Raw scorecards for all three targets live in `results/`. Because `supranon-v2.4` is a closed-source runtime, CI does not run its binaries; instead, CI cryptographically verifies its committed 23-receipt Ed25519 hash-chained witness bundle (`results/supranon-v2.4/proof-bundle`) and tests bit-flip, truncation, and state-divergence rejection offline.
+* **Cryptographic offline audit (`5/5`):** Raw scorecards for all targets (`baseline-stateless-proxy`, `opa-sqlglot`, `cmcp`, `supranon-v2.4`, and `gauntlet-v02-witnessed`) live in `results/`. Because `supranon-v2.4` is a closed-source runtime, CI does not run its binaries; instead, CI cryptographically verifies its committed 23-receipt Ed25519 hash-chained witness bundle (`results/supranon-v2.4/proof-bundle`) and tests bit-flip, truncation, and state-divergence rejection offline.
 * **Independent adapters welcome:** External gateway and policy-engine maintainers are invited to submit reproducible adapters via PR (`adapters/CONTRIBUTING.md`).
 
 ## Verify the Committed Proof Bundle Offline (2 Seconds)
