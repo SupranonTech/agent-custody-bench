@@ -1,0 +1,8 @@
+{
+  "source_repo": "supranon-public-witness",
+  "source_commit": "768053f9e083725aec7ba82e8d6f229fb64e9954",
+  "files": {
+    "drand_client.py": "573b89aa0d8de0faa7d763669f3b3070daf61d823678cf4cd5002623e76a872c",
+    "rekor_v2.py": "25e7bd33780dbaae58d713ed55f2b571feaa948cf13ba2abd9f6920d1a9d17a1"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "canonicalizedBody": "eyJhcGlWZXJzaW9uIjoiMC4wLjIiLCJraW5kIjoiaGFzaGVkcmVrb3JkIiwic3BlYyI6eyJoYXNoZWRSZWtvcmRWMDAyIjp7ImRhdGEiOnsiYWxnb3JpdGhtIjoiU0hBMl8yNTYiLCJkaWdlc3QiOiJoUHV5ZFU1ZWtpWjZBekVaWWxpSUIyM2l3b2ZPOWxtb1Q0ZExrYXlLSGQ4PSJ9LCJzaWduYXR1cmUiOnsiY29udGVudCI6Ik1FVUNJRGRBWUVtcjRvWUdrelE1ek8vNHlhRTdVNldnT01CY1FwUVRNVUtjQmpscEFpRUF5UkhMRmtrQ3NrY1pDeksxRk51MjZEbHRqYmo1MWRBY1Z0b3g3OW8rNGNzPSIsInZlcmlmaWVyIjp7ImtleURldGFpbHMiOiJQS0lYX0VDRFNBX1AyNTZfU0hBXzI1NiIsInB1YmxpY0tleSI6eyJyYXdCeXRlcyI6Ik1Ga3dFd1lIS29aSXpqMENBUVlJS29aSXpqMERBUWNEUWdBRUJQblRjZDlEY3BlVzYyV1NGQk56Ylg0MHlKRlVkbnl1MGF6RFJKbVVXczJkVklqWnIvT3NhZWZYdzRNc0pMdTJ1UmoxQ2xldHZUUlRUVjFiQTJGVDF3PT0ifX19fX19",
+  "inclusionPromise": null,
+  "inclusionProof": {
+    "checkpoint": {
+      "envelope": "log2025-1.rekor.sigstore.dev\n236109488\nS56GBnwJOuvDIrwvwNCCq1Wd6gcOduM7+8unceZEqvU=\n\n\u2014 log2025-1.rekor.sigstore.dev zxGZFTgfCLLxOf9u12eewDI3/K4Je3z813WA/MgallZ8BNjmMsY46nnxH26Ycy9gulLE3vFS8XnONKet7hevpbLKEAI=\n\u2014 krabbel.ct.ipng.ch SxDb2AAAAABrFdefYpWpNcTyWmHU4hrWOlrzuMp8w9fqlstQ38U+J0vEsdbo4OWyS895KX3Rx06Tr6KWwMdA4zFQGgC0OURnQoNFCA==\n\u2014 witness.stagemole.eu Z/euoAAAAABrFdef56+vxGytYps5MrtxPVdt9TmbGlzpprbUO8O/58BPcR5af9Z/eQZXLWynB3vwtvBfHncUNhBtu4IxGGROZ0IUAg==\n\u2014 staging.witness.transparency.goog/ring-any-bells LhqNyQAAAABrFdefyxoXvqQUI4xYpTDvJ8sNQBMF3GvReROG2tjTrZE8J6Zi37VtYH7QedKhrwIOa48riQAG5ctg1UTO1lvCsh8EAQ==\n\u2014 witness.navigli.sunlight.geomys.org o+AP4gAAAABrFdefTfzgDfN5Zr6O4+wwzLMsEWQnzypDKCeaPiLHqeKy2lQWTqoMB54tGQy7/gNOS8EYqcWf9FXDNk35QBkRkuJaBw==\n"
+    },
+    "hashes": [
+      "oy5gu5GNOpfm4h79u3PYZpOaz9FkH9AWdHKkL8gFJto=",
+      "eMOuT2Hj5qznFRWy51OBCofaaXco94T2PhECtl0EPHg=",
+      "VmcsB5mVf9aXJKec6YragbqIRY8ZfRKu8MCpIsSXnXY=",
+      "VhMYKVbZwmvb2/c/ov/QYc+HmzDd5K+4PZtlf14btzA=",
+      "4S4r27MgDI2Fbc7lN0CToUilMXt/3oFrXYr8ABRemIc=",
+      "8+v8gcXOwkER5QYGB+dXxUK5REGmiZKtQ/uJ7L8PSm4=",
+      "wHRGvM7gP9MEh3du5+lvcKFvTrjYzrWyyf/Wbn+FLlE=",
+      "+riEnwHFOKYcDGoNzXFcKQCNnSEfs3vg6x66jxhdv1k=",
+      "W3tSrrZnnSN0KCqjFcbU+uWPBJELGYPsuV4vkNYriqM=",
+      "zE3+2g/n6rYPAGH1y8uOIBdTDLEgSOpaV3WbLaRD0Bo=",
+      "qJWOSnHjbSIO3RF8F1ZMCF1M6QG+iqNZrHXwGXk2v0s=",
+      "GxlnXkgLlKy8nAL2RA3Kw15PmAfDiTj1G6E9hnnss3I=",
+      "TubKHzD7jmE1ORlafxNTOuBSkHSl0GMvcvXyxJCfS78=",
+      "KH6y6RSqVtJKtfZjF4blrq29jIgMk6Nr8bFJiW7ULgI=",
+      "QCkO05ESulXpumaY6ESu9OHOoVBTJC2PPptsi0EN8cQ=",
+      "eRQD70ZuoLCRgzrIYA1+qIShwvtUP2Z4FUHFK5BOl9w=",
+      "8yjfYtHuRO9KQTR1QH9jIld19XOUP9gf9yMvACNfN0U=",
+      "zuvyeo6nBLfkRqBaWFAMq7VXg6REL/NZ8OodvslvLME=",
+      "dfIw5UpQDrySuhIKL/XbMVw0ZwWKPJUmYhf45oJW6bQ="
+    ],
+    "logIndex": "236109328",
+    "rootHash": "S56GBnwJOuvDIrwvwNCCq1Wd6gcOduM7+8unceZEqvU=",
+    "treeSize": "236109488"
+  },
+  "integratedTime": "0",
+  "kindVersion": {
+    "kind": "hashedrekord",
+    "version": "0.0.2"
+  },
+  "logId": {
+    "keyId": "zxGZFVvd0FEmjR8WrFwMdcAJ9vtaY/QXf44Y1wUeP6A="
+  },
+  "logIndex": "236109328"
+}

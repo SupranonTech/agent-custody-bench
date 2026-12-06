@@ -1,0 +1,20 @@
+{
+  "p256_pub_x_hex": "04f9d371df43729796eb65921413736d7e34c89154767caed1acc34499945acd",
+  "p256_pub_y_hex": "9d5488d9aff3ac69e7d7c3832c24bbb6b918f50a57adbd34534d5d5b036153d7",
+  "rekor_v2_url": "https://log2025-1.rekor.sigstore.dev",
+  "rekor_verification": {
+    "checkpoint_key_details": "PKIX_ED25519",
+    "checkpoint_origin": "log2025-1.rekor.sigstore.dev",
+    "checkpoint_signer": "log2025-1.rekor.sigstore.dev",
+    "log_id": "zxGZFVvd0FEmjR8WrFwMdcAJ9vtaY/QXf44Y1wUeP6A=",
+    "log_index": 236109328,
+    "rekor_base_url": "https://log2025-1.rekor.sigstore.dev",
+    "root_hash_hex": "4b9e86067c093aebc322bc2fc0d082ab559dea070e76e33bfbcba771e644aaf5",
+    "tree_size": 236109488,
+    "verified": true
+  },
+  "sig_r_hex": "37406049abe28606933439cceff8c9a13b53a5a038c05c42941331429c063969",
+  "sig_s_hex": "c911cb164902b247190b32b514dbb6e8396d8db8f9d5d01c56da31efda3ee1cb",
+  "signing_scope": "wsl2_ed25519_custody_plus_ephemeral_p256_rekor_v2_anchor",
+  "statement_sha256": "84fbb2754e5e92267a033119625888076de2c287cef659a84f874b91ac8a1ddf"
+}
