@@ -5,3 +5,6 @@ __pycache__/
 *.sqlite
 *.key
 *.pem
+.env
+.env.*
+!.env.example

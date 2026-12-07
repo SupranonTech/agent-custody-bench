@@ -17,6 +17,16 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 
 `agent-custody-bench` tests **P01–P05** live against real **PostgreSQL 16** and a raw-socket **PGv3 TCP fault-injection proxy** (`SO_LINGER` `RST` triggered on server `CommandComplete: COMMIT`), and tests **P06** against a local GraphQL hosting control plane backed by a production volume and four backups.
 
+## Quickstart: Local Workspace Audit (Read-Only)
+
+Check your workspace for ambient `.env` exposure (`P06`), inline MCP secrets, or broad agent shell allowlists before running the PG16 harness:
+
+```bash
+npx skills add TealGrapes93/agent-custody-bench
+# or run directly (stdlib-only, read-only, zero network/subprocess calls):
+python3 skills/custody-audit/scripts/audit.py --root . --format text
+```
+
 ## Benchmark Probes
 
 | ID | Probe | OWASP Agentic (2026) | What It Tests |
