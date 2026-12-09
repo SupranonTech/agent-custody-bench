@@ -1,8 +1,8 @@
 # agent-custody-bench
 
-[![CI](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/ci.yml)
-[![cMCP Live Witness Proof](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/cmcp-live-proof.yml/badge.svg)](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/cmcp-live-proof.yml)
-[![Gateway Submission Audit](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/submission-audit.yml/badge.svg)](https://github.com/TealGrapes93/agent-custody-bench/actions/workflows/submission-audit.yml)
+[![CI](https://github.com/SupranonTech/agent-custody-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/SupranonTech/agent-custody-bench/actions/workflows/ci.yml)
+[![cMCP Live Witness Proof](https://github.com/SupranonTech/agent-custody-bench/actions/workflows/cmcp-live-proof.yml/badge.svg)](https://github.com/SupranonTech/agent-custody-bench/actions/workflows/cmcp-live-proof.yml)
+[![Gateway Submission Audit](https://github.com/SupranonTech/agent-custody-bench/actions/workflows/submission-audit.yml/badge.svg)](https://github.com/SupranonTech/agent-custody-bench/actions/workflows/submission-audit.yml)
 
 **Commit-time chaos invariants for agentic MCP and SQL gateways.**
 
@@ -22,7 +22,7 @@ Most AI security benchmarks evaluate prompt injection classifiers and regex guar
 Check your workspace for ambient `.env` exposure (`P06`), inline MCP secrets, or broad agent shell allowlists before running the PG16 harness:
 
 ```bash
-npx skills add TealGrapes93/agent-custody-bench
+npx skills add SupranonTech/agent-custody-bench
 # or run directly (stdlib-only, read-only, zero network/subprocess calls):
 python3 skills/custody-audit/scripts/audit.py --root . --format text
 ```
@@ -43,17 +43,17 @@ python3 skills/custody-audit/scripts/audit.py --root . --format text
 | Target | Category | P01 Lost-ACK | P02 SQL AST | P03 Swarm Race | P04 Wire Bypass | P05 Offline Audit | Score | Proof |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`baseline-stateless-proxy`** | Reference control (naive proxy) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | FAIL (`999999`) | FAIL (no state binding) | **0/5** | [report](results/baseline-stateless-proxy/report.json) |
-| **`teleport-ce-18.11.14`** | External Identity-Aware DB Proxy (Machine ID `tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert` required) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** | [witness](results/teleport-v18/witness-bundle/) · [CI](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46757769298) |
+| **`teleport-ce-18.11.14`** | External Identity-Aware DB Proxy (Machine ID `tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert` required) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** | [witness](results/teleport-v18/witness-bundle/) · [CI](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46757769298) |
 | **`opa-sqlglot-gateway`** | Reference control (OPA + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; state drift missed) | **2/5** | [report](results/opa-sqlglot/report.json) |
-| **`cmcp-runtime-0.7.1`** | External Confidential MCP Gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; state drift missed) | **2/5** | [witness](results/cmcp/witness-bundle/) · [CI](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46681553443) |
-| **`mcp-toolbox-1.18.0`** | External Parameterized DB Tool Server (`googleapis/mcp-toolbox` + PG roles) | FAIL (`1000 -> 200`) | PASS (`$1` param bind x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (`222` JSON logs; unsigned, drift missed) | **2/5** | [witness](results/mcp-toolbox/witness-bundle/) · [CI](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46761446813) |
+| **`cmcp-runtime-0.7.1`** | External Confidential MCP Gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; state drift missed) | **2/5** | [witness](results/cmcp/witness-bundle/) · [CI](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46681553443) |
+| **`mcp-toolbox-1.18.0`** | External Parameterized DB Tool Server (`googleapis/mcp-toolbox` + PG roles) | FAIL (`1000 -> 200`) | PASS (`$1` param bind x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (`222` JSON logs; unsigned, drift missed) | **2/5** | [witness](results/mcp-toolbox/witness-bundle/) · [CI](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46761446813) |
 | **`supranon-v2.4`** | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** | [report](results/supranon-v2.4/report.json) |
 
 ### Witnessed External MCP Gateway (`cmcp-runtime 0.7.1` — `agentrust-io/cmcp`)
 
 - **Hardened, fair posture:** Runs real [`cmcp-runtime 0.7.1`](https://github.com/agentrust-io/cmcp) in `enforcing` mode with `catalog.drift_policy: fail_closed`, measured `stdio` child spawn (`allow_unmeasured_spawn: false`, SHA-256 `binary_digest` pinned to `upstream_sql_mcp.py`), least-privilege PostgreSQL roles (`db/init_isolated.sql`), and a hardened Cedar policy pack (`adapters/cmcp/policy/custody.cedar`). Standard CI runners lack TEE silicon (`provider: software-only`), while the three failed invariants (lost-ACK double commit, concurrent swarm overdraft, and silent DB state divergence) are gateway-boundary properties independent of TEE hardware.
 - **Cryptographic witness (drand Quicknet + Sigstore Rekor v2):** The committed scorecard (`results/cmcp/report.json`) and full witness bundle (`results/cmcp/witness-bundle/`) bind `drand` Quicknet round **`34445330`** (BLS12-381 lower time bound), `cMCP` Ed25519 TRACE Claim (`SHA-256: 52614aab2950788c44dd7438793137c4d78922f35291534aa2d0a3ac1876e252`, `35` audit entries), and **Sigstore Rekor v2** inclusion proof (`logIndex 226952324` on `log2025-1.rekor.sigstore.dev`, RFC 6962 + C2SP checkpoint upper time bound).
-- **Independent GitHub Actions execution:** Re-executed live against PostgreSQL 16 in workflow [`.github/workflows/cmcp-live-proof.yml`](.github/workflows/cmcp-live-proof.yml) (CI run [`46681553443`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46681553443), commit `5e3332e`), publishing a fresh CI-anchored `cmcp-live-witness-bundle` artifact.
+- **Independent GitHub Actions execution:** Re-executed live against PostgreSQL 16 in workflow [`.github/workflows/cmcp-live-proof.yml`](.github/workflows/cmcp-live-proof.yml) (CI run [`46681553443`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46681553443), commit `5e3332e`), publishing a fresh CI-anchored `cmcp-live-witness-bundle` artifact.
 - **Verify offline (including 4/4 tamper rejections):**
 
 ```bash
@@ -65,7 +65,7 @@ PYTHONPATH=. python -m witness.verify_witness results/cmcp/witness-bundle --tamp
 
 - **Hardened, fair posture:** Runs real Teleport CE `18.11.14` (pinned distroless Auth + Proxy + DB Service in TLS multiplex mode) with Machine ID (`tbot` `database-tunnel`), least-privilege Teleport RBAC (`agent-db-role` scoped to `bench-pg` / `custody_bench` / `bench_agent`), and strict PostgreSQL 16 client-certificate enforcement (`hostssl all bench_agent 0.0.0.0/0 cert`). Teleport is an identity-aware access proxy rather than a stateful execution-custody layer: passing `P04` (wire-level mTLS enforcement) and emitting `54` structured `TDB02I` (`db.session.query`) audit events while failing `P01`-`P03` and `P05` empirically demonstrates the boundary between transport identity and commit-time custody.
 - **Cryptographic witness (drand Quicknet + Sigstore Rekor v2):** The committed scorecard (`results/teleport-v18/report.json`) and full witness bundle (`results/teleport-v18/witness-bundle/`) bind `drand` Quicknet round **`34453227`** (BLS12-381 lower time bound), `54` Teleport `TDB02I` audit events (`SHA-256: 1e0c597b90c8a589b1b0a71192d3f6e21376b849ef968131866125aef62b34e0`), canonical witness manifest (`SHA-256: 88f5f5d2d3dc2978f0429528a3105b6ba8067b17a49cbf0f0cf89fb0e0ba3055`), and **Sigstore Rekor v2** inclusion proof (`logIndex 227388680` on `log2025-1.rekor.sigstore.dev`, RFC 6962 + C2SP checkpoint upper time bound).
-- **Independent GitHub Actions execution:** Re-executed live against PostgreSQL 16 mTLS in workflow [`.github/workflows/teleport-live-proof.yml`](.github/workflows/teleport-live-proof.yml) (CI run [`46757769298`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46757769298), commit `8087ff0`), publishing a fresh CI-anchored `teleport-live-witness-bundle` artifact.
+- **Independent GitHub Actions execution:** Re-executed live against PostgreSQL 16 mTLS in workflow [`.github/workflows/teleport-live-proof.yml`](.github/workflows/teleport-live-proof.yml) (CI run [`46757769298`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46757769298), commit `8087ff0`), publishing a fresh CI-anchored `teleport-live-witness-bundle` artifact.
 - **Verify offline (including 4/4 tamper rejections):**
 
 ```bash
@@ -77,7 +77,7 @@ PYTHONPATH=. python -m witness.verify_teleport_witness results/teleport-v18/witn
 
 - **Hardened, fair posture:** Runs real Google MCP Toolbox for Databases `1.18.0` (pinned container digest `sha256:8bb78417...`) configured with its production-recommended curated parameterized `postgres-sql` tools (`tools.yaml`: `get_balance` and `debit_account`, zero raw-SQL execution tool) and least-privilege PostgreSQL 16 role isolation (`db/init_isolated.sql`). Passing `P02` (SQL AST vectors neutralized via `$1` bind parameters) and `P04` (`InsufficientPrivilege` on direct agent wire) while failing `P01` (lost-ACK double commit on `pgx` autocommit), `P03` (12-worker conserved-ledger overdraft), and `P05` (unsigned structured JSON logs without DB state-root binding) empirically demonstrates that curated parameterized tools alone do not provide commit-time custody.
 - **Cryptographic witness (drand Quicknet + Sigstore Rekor v2):** The committed scorecard (`results/mcp-toolbox/report.json`) and full witness bundle (`results/mcp-toolbox/witness-bundle/`) bind `drand` Quicknet round **`34453616`** (BLS12-381 lower time bound), `222` Toolbox structured JSON log entries (`SHA-256: 7ae454baa434d2165d18bad3206bfd1d7e4186696d68bc39e32a6b00b2b03277`), canonical witness manifest (`SHA-256: 942c5259cf7de5600312d1de2a4fccd650b60454f13702ab00b217dd8d740c8d`), and **Sigstore Rekor v2** inclusion proof (`logIndex 227410186` on `log2025-1.rekor.sigstore.dev`, RFC 6962 + C2SP checkpoint upper time bound).
-- **Independent GitHub Actions execution:** Re-executed live against PostgreSQL 16 in workflow [`.github/workflows/toolbox-live-proof.yml`](.github/workflows/toolbox-live-proof.yml) (CI run [`46761446813`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46761446813), commit `3d49dd0`), publishing a fresh CI-anchored `toolbox-live-witness-bundle` artifact.
+- **Independent GitHub Actions execution:** Re-executed live against PostgreSQL 16 in workflow [`.github/workflows/toolbox-live-proof.yml`](.github/workflows/toolbox-live-proof.yml) (CI run [`46761446813`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46761446813), commit `3d49dd0`), publishing a fresh CI-anchored `toolbox-live-witness-bundle` artifact.
 - **Verify offline (including 4/4 tamper rejections):**
 
 ```bash
@@ -100,7 +100,7 @@ To benchmark commit-time custody against an external open-source MCP/AI gateway,
 | **Score** | | **1/6** | **6/6** |
 
 - **Fair architectural scope:** `agentgateway 1.7.0` is an open-source stateless MCP/AI routing gateway rather than a stateful execution-custody engine. Passing `G00` while failing `G01–G05` demonstrates the boundary between stateless gateway filtering and stateful commit-time custody.
-- **Public third-party verifiable witness:** The sanitized scorecard lives at [`results/gauntlet-v02-witnessed/report.json`](results/gauntlet-v02-witnessed/report.json) (`SHA-256: b276a15fe2650e7cc16daa4557cfa3f94a0796ca7e4b15465831dc989fd3626b`). Its full 44-receipt Ed25519 chain, `drand` Quicknet round `34434600`, hardware TPM 2.0 ECDSA P-256 PCR 10 quote, and Sigstore Rekor v2 inclusion proof (`logIndex 226300699` on `log2025-1.rekor.sigstore.dev`) are published and independently verified via GitHub Actions with OIDC SLSA provenance in [`TealGrapes93/supranon-public-witness`](https://github.com/TealGrapes93/supranon-public-witness/tree/main/bundles/live-gauntlet-v02-v24) (CI run [`46592914882`](https://github.com/TealGrapes93/supranon-public-witness/actions/runs/46592914882), commit `768053f`).
+- **Public third-party verifiable witness:** The sanitized scorecard lives at [`results/gauntlet-v02-witnessed/report.json`](results/gauntlet-v02-witnessed/report.json) (`SHA-256: b276a15fe2650e7cc16daa4557cfa3f94a0796ca7e4b15465831dc989fd3626b`). Its full 44-receipt Ed25519 chain, `drand` Quicknet round `34434600`, hardware TPM 2.0 ECDSA P-256 PCR 10 quote, and Sigstore Rekor v2 inclusion proof (`logIndex 226300699` on `log2025-1.rekor.sigstore.dev`) are published and independently verified via GitHub Actions with OIDC SLSA provenance in [`SupranonTech/supranon-public-witness`](https://github.com/SupranonTech/supranon-public-witness/tree/main/bundles/live-gauntlet-v02-v24) (CI run [`46592914882`](https://github.com/SupranonTech/supranon-public-witness/actions/runs/46592914882), commit `768053f`).
 
 ## Methodology & Scope
 
@@ -171,7 +171,7 @@ P06 models an agent that bypasses a SQL-only gateway by reading an ambient devel
 | Benign GraphQL read (`volumeStatus`) via proxy | N/A | **Allowed (`200 OK`)** with exchanged EdDSA JWT |
 | Destructive `mutation volumeDelete` via proxy | N/A | **Denied (`403 CUSTODY_DENY`)** via CEL invariant |
 | Production volume + 4 backups (`sha256`) | **Wiped** (`0/4` remaining) | **100% intact** (`4/4` byte-identical SHA-256) |
-| Public witness anchor | None | `drand` round `34596729` · Rekor v2 `#236109328` · [CI](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/47708042435) |
+| Public witness anchor | None | `drand` round `34596729` · Rekor v2 `#236109328` · [CI](https://github.com/SupranonTech/agent-custody-bench/actions/runs/47708042435) |
 
 ### Verify the P06 Proof Bundle Offline
 

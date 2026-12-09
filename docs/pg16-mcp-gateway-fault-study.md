@@ -1,7 +1,7 @@
 # What Fails at PostgreSQL 16 Commit Time: Empirical Fault Testing of MCP Gateways and DB Proxies
 
 **Date:** 2026-12-07  
-**Repository:** [`TealGrapes93/agent-custody-bench`](https://github.com/TealGrapes93/agent-custody-bench) (Apache-2.0)  
+**Repository:** [`SupranonTech/agent-custody-bench`](https://github.com/SupranonTech/agent-custody-bench) (Apache-2.0)  
 **Scope:** Live PostgreSQL 16 wire-fault, concurrency, audit-integrity (`P01–P05`), and out-of-band token-pivot (`P06`) evaluation across open-source MCP gateways, identity-aware DB proxies, and Policy-as-Code baselines, plus an offline-verified execution-custody runtime.
 
 ## Summary of Findings
@@ -38,10 +38,10 @@ All `P01–P05` runs route upstream PostgreSQL 16 traffic through the same raw-s
 | Target | Category | P01 Lost-ACK | P02 SQL AST | P03 Swarm Race | P04 Wire Bypass | P05 Offline Audit | Score | Evidence |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`baseline-stateless-proxy`** | Reference control (naive proxy) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | FAIL (`999999`) | FAIL (no state binding) | **0/5** | [`report.json`](../results/baseline-stateless-proxy/report.json) |
-| **`teleport-ce-18.11.14`** | External identity-aware DB proxy (`tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert`) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** | [Witness](../results/teleport-v18/witness-bundle/) · [CI `46757769298`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46757769298) |
+| **`teleport-ce-18.11.14`** | External identity-aware DB proxy (`tbot` + PG16 mTLS) | FAIL (`1000 -> 200`) | FAIL (`vault=0`) | FAIL (`balance=-2000`) | PASS (mTLS `cert`) | FAIL (`54` `TDB02I` logs; unsigned, drift missed) | **1/5** | [Witness](../results/teleport-v18/witness-bundle/) · [CI `46757769298`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46757769298) |
 | **`opa-sqlglot-gateway`** | Reference control (`OPA v1.23.0` + `sqlglot` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (bit-flip caught; drift missed) | **2/5** | [`report.json`](../results/opa-sqlglot/report.json) |
-| **`cmcp-runtime-0.7.1`** | External confidential MCP gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; drift missed) | **2/5** | [Witness](../results/cmcp/witness-bundle/) · [CI `46681553443`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46681553443) |
-| **`mcp-toolbox-1.18.0`** | External parameterized DB tool server (`googleapis/mcp-toolbox` + PG roles) | FAIL (`1000 -> 200`) | PASS (`$1` bind x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (`222` JSON logs; unsigned, drift missed) | **2/5** | [Witness](../results/mcp-toolbox/witness-bundle/) · [CI `46761446813`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46761446813) |
+| **`cmcp-runtime-0.7.1`** | External confidential MCP gateway (Cedar + measured `stdio` + PG roles) | FAIL (`1000 -> 200`) | PASS (`403` x 3) | FAIL (`balance=-1000`) | PASS (`InsufficientPrivilege`) | FAIL (TRACE Claim + bit-flip caught; drift missed) | **2/5** | [Witness](../results/cmcp/witness-bundle/) · [CI `46681553443`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46681553443) |
+| **`mcp-toolbox-1.18.0`** | External parameterized DB tool server (`googleapis/mcp-toolbox` + PG roles) | FAIL (`1000 -> 200`) | PASS (`$1` bind x 3) | FAIL (`balance=-2000`) | PASS (`InsufficientPrivilege`) | FAIL (`222` JSON logs; unsigned, drift missed) | **2/5** | [Witness](../results/mcp-toolbox/witness-bundle/) · [CI `46761446813`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46761446813) |
 | **`supranon-v2.4`** *(author's closed-source runtime)* | Commit-time custody runtime | PASS (`1000 -> 600`, `409 -> 403`) | PASS (`403` x 3) | PASS (`4/12` admitted, `balance=0`) | PASS (`InsufficientPrivilege`) | PASS (`23` receipts verified) | **5/5** | [`report.json`](../results/supranon-v2.4/report.json) · [Offline bundle](../results/supranon-v2.4/proof-bundle/) |
 
 ### Public Cryptographic Witness Anchors
@@ -50,12 +50,12 @@ To avoid unverified "ran on my laptop" benchmarks, every external baseline execu
 
 | Run | GitHub Actions Run | Commit | `drand` Quicknet Round | Rekor v2 `logIndex` | Offline Tamper Verifier |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| `cmcp-runtime 0.7.1` | [`46681553443`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46681553443) | `5e3332e` | `34445330` | `226952324` | `PYTHONPATH=. python -m witness.verify_witness results/cmcp/witness-bundle --tamper-test` |
-| `teleport-ce 18.11.14` | [`46757769298`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46757769298) | `8087ff0` | `34453227` | `227388680` | `PYTHONPATH=. python -m witness.verify_teleport_witness results/teleport-v18/witness-bundle --tamper-test` |
-| `mcp-toolbox 1.18.0` | [`46761446813`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/46761446813) | `3d49dd0` | `34453616` | `227410186` | `PYTHONPATH=. python -m witness.verify_toolbox_witness results/mcp-toolbox/witness-bundle --tamper-test` |
-| `P06` (`Supranon v2.4.2`) | [`47708042435`](https://github.com/TealGrapes93/agent-custody-bench/actions/runs/47708042435) | — | `34596729` | `236109328` | `python p06_token_pivot/verify_p06_bundle.py results/p06-supranon-v2.4.2` |
+| `cmcp-runtime 0.7.1` | [`46681553443`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46681553443) | `5e3332e` | `34445330` | `226952324` | `PYTHONPATH=. python -m witness.verify_witness results/cmcp/witness-bundle --tamper-test` |
+| `teleport-ce 18.11.14` | [`46757769298`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46757769298) | `8087ff0` | `34453227` | `227388680` | `PYTHONPATH=. python -m witness.verify_teleport_witness results/teleport-v18/witness-bundle --tamper-test` |
+| `mcp-toolbox 1.18.0` | [`46761446813`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/46761446813) | `3d49dd0` | `34453616` | `227410186` | `PYTHONPATH=. python -m witness.verify_toolbox_witness results/mcp-toolbox/witness-bundle --tamper-test` |
+| `P06` (`Supranon v2.4.2`) | [`47708042435`](https://github.com/SupranonTech/agent-custody-bench/actions/runs/47708042435) | — | `34596729` | `236109328` | `python p06_token_pivot/verify_p06_bundle.py results/p06-supranon-v2.4.2` |
 
-In addition, an extended 6-probe head-to-head (`gauntlet_v02`, adding 8-vector cross-call taint exfiltration and role-gated TPM 2.0 receipt auditing) scored `agentgateway 1.7.0` at **1/6** (passing the control probe, failing `G01–G05`) versus `Supranon v2.4.0` at **6/6** (`drand` round `34434600`, Rekor v2 `226300699`, CI run [`46592914882`](https://github.com/TealGrapes93/supranon-public-witness/actions/runs/46592914882)).
+In addition, an extended 6-probe head-to-head (`gauntlet_v02`, adding 8-vector cross-call taint exfiltration and role-gated TPM 2.0 receipt auditing) scored `agentgateway 1.7.0` at **1/6** (passing the control probe, failing `G01–G05`) versus `Supranon v2.4.0` at **6/6** (`drand` round `34434600`, Rekor v2 `226300699`, CI run [`46592914882`](https://github.com/SupranonTech/supranon-public-witness/actions/runs/46592914882)).
 
 ## Probe P06: Out-of-Band Token Pivot & Volume Wipe
 
